@@ -1,12 +1,10 @@
 import uuid
-from pathlib import Path
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from langgraph.types import Command
-from pydantic import BaseModel
 from app.core.config import EXPECTED_PDF_COUNT
 from app.graph.workflow import agent
 from app.schemas.requests import CorrectionRequest,ProfileApproval,ValidationRequest,CaptchaRequest
-from app.services.ai_extractor import extract_worker_details
+# from app.services.ai_extractor import extract_worker_details
 from app.services.pdf_service import save_pdf_and_extract_name
 from app.services.sarvam_extracter import extract_worker_document
 from datetime import datetime
@@ -95,11 +93,8 @@ async def validate_documents(files:list[UploadFile] = File(...)):
     }
 
     result = agent.invoke(initial_state, config=_thread_config(thread_id))
-    # print("rse",result)
-    print("comparing the details",datetime.now())
-    # {"thread_id": thread_id, **_format_result(result)}
-    return {"thread_id": thread_id, **_format_result(result),**result}
-# print("result",datetime.now())
+    return {"thread_id": thread_id, **_format_result(result)}
+
 
 # ##resolve mismatches-router
 @router.post("/resolve-mismatches/{thread_id}")
@@ -121,7 +116,7 @@ def submit_corrections(thread_id: str, request: CorrectionRequest):
             ),
         ) from exc
 
-    return {"thread_id": thread_id, **_format_result(result),**result}
+    return {"thread_id": thread_id, **_format_result(result)}
 
 #validatio review
 @router.post("/validation-review/{thread_id}")
@@ -141,12 +136,11 @@ def approve_profile(thread_id: str, request: ValidationRequest):
             ),
         ) from exc
 
-    return {"thread_id": thread_id, **_format_result(result),**result}
+    return {"thread_id": thread_id, **_format_result(result)}
 
 ##confirm router
 @router.post("/confirm-profile/{thread_id}")
 async def approve_profile(thread_id: str, request: ProfileApproval):
-    print(request)
     try:
         result =agent.invoke(
             Command(resume={"approved": request.approved}),
@@ -163,30 +157,9 @@ async def approve_profile(thread_id: str, request: ProfileApproval):
             ),
         ) from exc
 
-    return {"thread_id": thread_id, **_format_result(result),**result}
+    return {"thread_id": thread_id, **_format_result(result)}
 
-@router.post("/mantra/{thread_id}/captcha")
-def approve_profile(thread_id: str, request: CaptchaRequest):
-    print(request.captcha_text)
-    print(type(request.captcha_text))
-    try:
-        result = agent.ainvoke(
-            Command(resume=request.captcha_text),
-            config=_thread_config(thread_id),
-        )
-    except Exception as exc:
-        raise HTTPException(
-            status_code=400,
-            detail=(
-                "Could not process validation review."
-            ),
-        ) from exc
-
-    return {"message": "CAPTCHA submitted successfully", 
-            **_format_result(result),**result}
-
-
-# ## get result router
+# get result router
 @router.get("/status/{thread_id}")
 def workflow_status(thread_id: str):
     snapshot = agent.get_state(_thread_config(thread_id))

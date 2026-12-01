@@ -33,7 +33,7 @@ async def extract_worker_document(file_path: str,document_type:str):
             output_format="json"
         )
 
-    print("Sarvam Job ID:", job.job_id)
+    # print("Sarvam Job ID:", job.job_id)
 
     terminal_states = {
         "completed",
@@ -50,7 +50,7 @@ async def extract_worker_document(file_path: str,document_type:str):
 
         current_status = status.status.lower()
 
-        print("Sarvam Status:", current_status)
+        # print("Sarvam Status:", current_status)
 
         if current_status in terminal_states:
             break

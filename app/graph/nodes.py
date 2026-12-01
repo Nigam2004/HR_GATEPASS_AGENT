@@ -80,6 +80,7 @@ def review_validation_errors(state: AgentState) -> dict:
         "message": "Correct the missing or invalid worker details.",
         "validation_errors": state["validation_errors"],
         "worker_profile": state["worker_profile"],
+        "correction_history":state["correction_history"]
     })
        # Temporary diagnostic
     if "verified_fields" in answers:
@@ -152,7 +153,6 @@ def confirm_profile(state: AgentState) -> dict:
         "worker_profile": state["worker_profile"],
         "validation_result": state["validation_result"],
     })
-    print(decision)
     approved = (
         isinstance(decision, dict)
         and decision.get("approved") is True
@@ -177,7 +177,6 @@ def map_profile(state: AgentState) -> dict:
     mapped_data = map_worker_profile(
         state["worker_profile"]
     )
-    print(mapped_data)
     return {
         "mapped_data": mapped_data,
         "workflow_status": "mapping_completed",

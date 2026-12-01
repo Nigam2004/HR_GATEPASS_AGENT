@@ -123,7 +123,7 @@ def compare_worker_documents(
         if len(values) < 2:
             comparisons.append({
                 "field": common_field,
-                "status": "insufficient_data",
+                "status": "Singl_source_data",
                 "values": display_values,
             })
             continue
