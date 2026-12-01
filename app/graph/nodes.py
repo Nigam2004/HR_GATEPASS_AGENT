@@ -179,8 +179,7 @@ def map_profile(state: AgentState) -> dict:
     )
     return {
         "mapped_data": mapped_data,
-        "workflow_status": "mapping_completed",
-        "portal_status":"started"
+        "workflow_status": "mapping_completed"
     }
 
 

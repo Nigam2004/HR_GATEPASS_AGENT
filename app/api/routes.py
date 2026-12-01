@@ -3,7 +3,8 @@ from fastapi import APIRouter, File, HTTPException, UploadFile
 from langgraph.types import Command
 from app.core.config import EXPECTED_PDF_COUNT
 from app.graph.workflow import agent
-from app.schemas.requests import CorrectionRequest,ProfileApproval,ValidationRequest,CaptchaRequest
+from app.schemas.requests import CorrectionRequest,ProfileApproval,ValidationRequest
+from app.services.browser_client import start_browser_agent
 # from app.services.ai_extractor import extract_worker_details
 from app.services.pdf_service import save_pdf_and_extract_name
 from app.services.sarvam_extracter import extract_worker_document
@@ -121,7 +122,7 @@ def submit_corrections(thread_id: str, request: CorrectionRequest):
 #validatio review
 @router.post("/validation-review/{thread_id}")
 def approve_profile(thread_id: str, request: ValidationRequest):
-    print(request.verified_fields)
+
     print(type(request.verified_fields))
     try:
         result = agent.invoke(
@@ -146,6 +147,15 @@ async def approve_profile(thread_id: str, request: ProfileApproval):
             Command(resume={"approved": request.approved}),
             config=_thread_config(thread_id),
         )
+        worker_profile = result["worker_profile"]
+
+        # 3. Start Browser Agent
+        browser_result = await start_browser_agent(
+            document_thread_id=thread_id,
+            worker_profile=worker_profile
+        )
+        mantra_thread_id=browser_result["thread_id"]
+        print(mantra_thread_id)
     except Exception as exc:
         import traceback
         traceback.print_exc()
@@ -157,7 +167,11 @@ async def approve_profile(thread_id: str, request: ProfileApproval):
             ),
         ) from exc
 
-    return {"thread_id": thread_id, **_format_result(result)}
+    return {"thread_id": thread_id, 
+            "mantra_thread_id":browser_result["thread_id"],
+            "portal_status":browser_result["portal_status"],
+             **_format_result(result),
+           }
 
 # get result router
 @router.get("/status/{thread_id}")
