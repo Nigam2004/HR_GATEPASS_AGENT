@@ -1,86 +1,142 @@
 # HR Gate Pass Agent
 
-A FastAPI + Gemini + LangGraph starter project for extracting worker details from PDF documents, comparing values across documents, and pausing for human review before any portal automation.
+FastAPI service that extracts worker information from PDF documents with Sarvam Document AI, compares values across documents, and pauses for HR review before mapping an approved profile to Mantra-style field names.
 
-## Project structure
+## Requirements
 
-```text
-hr_gatepass_agent/
-├── main.py
-├── pyproject.toml
-├── .env
-├── .env.example
-├── .gitignore
-├── app/
-│   ├── core/
-│   │   ├── config.py
-│   │   └── database.py
-│   ├── api/
-│   │   ├── router.py
-│   │   └── routes.py
-│   ├── schemas/
-│   │   ├── worker.py
-│   │   └── requests.py
-│   ├── services/
-│   │   ├── pdf_service.py
-│   │   ├── ai_extractor.py
-│   │   └── comparison_service.py
-│   └── graph/
-│       ├── state.py
-│       ├── nodes.py
-│       └── workflow.py
-├── uploads/
-└── checkpoints.sqlite  # created automatically when the app starts
-```
+- Python 3.11 or newer
+- [uv](https://docs.astral.sh/uv/) for dependency and environment management
+- A Sarvam API key with access to Document AI
+- Network access to the Sarvam API while extracting documents
 
-## 1. Configure the project
+The application uses FastAPI, LangGraph, and a local SQLite database for workflow checkpoints. Uploaded PDFs are saved under `uploads/`.
 
-Open PowerShell in this folder:
+## Setup and run
+
+From the project directory in PowerShell:
 
 ```powershell
 uv sync
 ```
 
-Open `.env` and replace the placeholder with your Gemini API key:
+Set `SARVAM_API_KEY` in the project-root `.env` file:
 
 ```env
-GOOGLE_API_KEY=your_actual_google_api_key
-GEMINI_MODEL=gemini-2.5-flash
+SARVAM_API_KEY=your_sarvam_api_key
 ```
 
-Keep `.env` private. It is excluded by `.gitignore`.
+Do not commit `.env` or share its contents. The application raises an error at startup if `SARVAM_API_KEY` is missing.
 
-## 2. Run the API
+Start the development server:
 
 ```powershell
 uv run uvicorn main:app --reload
 ```
 
-Open the interactive API documentation:
+- Interactive API documentation: <http://127.0.0.1:8000/docs>
+- OpenAPI schema: <http://127.0.0.1:8000/openapi.json>
 
-- http://127.0.0.1:8000/docs
+## Workflow chart
 
-## 3. Workflow endpoints
+```mermaid
+flowchart TD
+    A[POST /validate-documents] --> B{Exactly 5 uploads?}
+    B -- No --> E[Return HTTP 400]
+    B -- Yes --> C[Check PDF extension and 10 MB per-file limit]
+    C --> D[Identify document type from filename]
+    D --> F[Save PDF and extract fields with Sarvam Document AI]
+    F --> G[Compare matching fields across documents]
+    G --> H{Any mismatches?}
+    H -- Yes --> I[Pause: mismatch_review]
+    I --> J[POST /resolve-mismatches/thread_id]
+    J --> G
+    H -- No --> K[Validate required fields and formats]
+    K --> L{Profile valid?}
+    L -- No --> M[Pause: validation_review]
+    M --> N[POST /validation-review/thread_id]
+    N --> K
+    L -- Yes --> O[Pause: profile_confirmation]
+    O --> P[POST /confirm-profile/thread_id]
+    P --> Q{Approved?}
+    Q -- No --> R[End: profile_not_confirmed]
+    Q -- Yes --> S[Map worker fields to portal field names]
+    S --> T[End: mapping_completed]
+    U[GET /status/thread_id] -. inspect saved state at any stage .-> I
+    U -.-> M
+    U -.-> O
+```
+
+The workflow does **not** log in to Mantra, fill a portal form, upload documents to a portal, or submit a gate pass. Approval only advances the local workflow to field mapping.
+
+## Documents and upload requirements
+
+`POST /validate-documents` expects exactly five files in a `multipart/form-data` field named `files`. Each file must have a `.pdf` filename and be no larger than 10 MB. The document type is inferred from the filename:
+
+| Document type | Filename keywords |
+|---|---|
+| Aadhaar | `aadhaar`, `aadhar`, `uidai`, `adhar` |
+| Bank passbook | `bank`, `passbook`, `bank_statement` |
+| ESIC | `esic`, `esi`, `insurance` |
+| PF/UAN | `uan`, `pf`, `epfo`, `provident_fund` |
+| Offer letter | `offer_letter`, `offer`, `appointment_letter`, `off` |
+
+Use filenames that clearly identify the document type (for example, `worker_aadhaar.pdf`). The service checks the number of files but does not enforce one file of each type. It saves files under `uploads/<thread_id>/` and retains workflow checkpoints in `checkpoints.sqlite`.
+
+Sarvam Document AI performs extraction. The extracted fields depend on the recognized document type. The workflow compares common fields such as name, father name, dates, UAN, ESIC number, Aadhaar number, and bank information where the source documents provide them. Identifiers are masked in comparison values shown for review.
+
+## API reference
+
+All routes are available at the server root (no additional API prefix).
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/` | Health check |
-| POST | `/validate-documents` | Upload exactly five text-based PDF files and start extraction |
-| POST | `/resolve-mismatches/{thread_id}` | Submit corrections for fields that disagree |
-| POST | `/confirm-profile/{thread_id}` | Approve or reject the complete worker profile |
-| GET | `/status/{thread_id}` | Inspect saved workflow state |
+| `GET` | `/` | Health check |
+| `POST` | `/validate-documents` | Upload five PDFs, extract and compare values, and start the workflow |
+| `POST` | `/resolve-mismatches/{thread_id}` | Submit HR corrections for document mismatches |
+| `POST` | `/validation-review/{thread_id}` | Provide or verify values flagged as missing, invalid, or unverified |
+| `POST` | `/confirm-profile/{thread_id}` | Approve or reject a valid worker profile |
+| `GET` | `/status/{thread_id}` | Read the saved workflow state and next graph steps |
 
-### Upload
+### `GET /`
 
-In Swagger UI, open `POST /validate-documents`, choose exactly five PDF files, and execute.
+Returns:
 
-The response includes a `thread_id`. Save it for the remaining requests.
+```json
+{
+  "message": "HR Gate Pass Agent is running."
+}
+```
 
-### Resolve mismatches
+### `POST /validate-documents`
 
-Only call this endpoint when the workflow response is paused with `type: mismatch_review`.
+Send exactly five PDF files as multipart form-data, all under the `files` field. In Swagger UI, use **Try it out** and add all five files.
 
-Example request body:
+The response contains a generated `thread_id`. Save it for the review, approval, and status requests. Workflows paused for HR return `paused: true` and a `request` array. The request's `type` identifies the next action:
+
+- `mismatch_review`: inspect `mismatches` and `worker_profile`; then submit corrections.
+- `validation_review`: inspect `validation_errors` and `worker_profile`; then submit verified values.
+- `profile_confirmation`: review `worker_profile` and `validation_result`; then approve or reject.
+
+Example paused response:
+
+```json
+{
+  "thread_id": "generated-thread-id",
+  "paused": true,
+  "request": [
+    {
+      "type": "mismatch_review",
+      "message": "Review mismatches and enter corrections.",
+      "mismatches": [],
+      "worker_profile": {}
+    }
+  ]
+}
+```
+
+### `POST /resolve-mismatches/{thread_id}`
+
+Resume a `mismatch_review` pause. Send corrected values keyed by the field names shown in the mismatch details:
 
 ```json
 {
@@ -90,11 +146,26 @@ Example request body:
 }
 ```
 
-Use only the field names listed in the mismatch response.
+The workflow compares the documents again after applying the corrections. A corrected value does not change the original extracted document data.
 
-### Confirm profile
+### `POST /validation-review/{thread_id}`
 
-When the workflow is paused with `type: profile_confirmation`, review every field and then send:
+Resume a `validation_review` pause. Supply HR-verified values in `verified_fields`, keyed by the fields listed in the validation request:
+
+```json
+{
+  "verified_fields": {
+    "date_of_birth": "31/12/1990",
+    "uan_number": "123456789012"
+  }
+}
+```
+
+The accepted keys are limited to fields currently reported as missing, invalid, or requiring verification. Values must be non-empty strings. The workflow validates the profile again after review.
+
+### `POST /confirm-profile/{thread_id}`
+
+Resume a `profile_confirmation` pause after reviewing the complete profile:
 
 ```json
 {
@@ -102,30 +173,62 @@ When the workflow is paused with `type: profile_confirmation`, review every fiel
 }
 ```
 
-To reject the profile, send `false`.
+Use `false` to reject. An approved profile proceeds to field mapping; a rejected profile ends with `profile_not_confirmed`.
 
-## 4. Important current limitations
+### `GET /status/{thread_id}`
 
-- The upload endpoint currently requires exactly five PDF files.
-- PDFs must contain selectable/extractable text. Scanned PDFs need OCR, which is not included yet.
-- The identity-number field stores only the last four digits, as requested in the extraction prompt.
-- The first value found is only a draft. Conflicting values are sent for human review.
-- SQLite stores LangGraph checkpoints locally.
-- Playwright / Mantra portal integration is not implemented. Even after approval, this starter project does not log in, fill fields, upload documents, or submit anything.
-- Do not use real worker documents until you have reviewed access controls, retention, encryption, audit logging, and applicable privacy requirements.
+Returns the current saved state and LangGraph next steps:
 
-## 5. Main responsibilities
+```json
+{
+  "thread_id": "generated-thread-id",
+  "values": {
+    "workflow_status": "comparison_completed"
+  },
+  "next_steps": ["resolve"]
+}
+```
 
-- `core/config.py`: environment variables and project paths.
-- `core/database.py`: SQLite LangGraph checkpoint storage.
-- `schemas/worker.py`: extracted worker data schema and comparable fields.
-- `schemas/requests.py`: API request bodies.
-- `services/pdf_service.py`: PDF validation, saving, and text extraction.
-- `services/ai_extractor.py`: Gemini structured extraction.
-- `services/comparison_service.py`: compare extracted values and identify mismatches.
-- `graph/state.py`: shared LangGraph state.
-- `graph/nodes.py`: workflow node logic and human-review interrupts.
-- `graph/workflow.py`: connect and compile the LangGraph workflow.
-- `api/routes.py`: HTTP endpoints.
-- `api/router.py`: API route registration.
-- `main.py`: create the FastAPI application.
+An unknown thread ID returns HTTP 404.
+
+### Common errors
+
+- HTTP 400: wrong number of files, invalid file type or size, unrecognized filename, or invalid/pending workflow input.
+- HTTP 500: document extraction or other server-side runtime failure.
+- HTTP 502: extraction request failed; check Sarvam API configuration, connectivity, and quota.
+
+The exact error response may vary by which workflow step failed. Use `/docs` for the live OpenAPI request schemas.
+
+## Profile validation and mapping
+
+The current validation step requires these fields:
+
+- `name`
+- `father_name`
+- `date_of_birth`
+- `date_of_joining`
+- `uan_number`
+- `esic_number`
+- `aadhaar_number`
+
+Dates must be in `DD/MM/YYYY` format. UAN and Aadhaar values must contain 12 digits; ESIC values must contain 10–17 digits. The service also blocks approval while document mismatches or unverified HR corrections remain.
+
+After approval, the mapper translates available worker-profile fields to portal-style names (for example, `name` to `employee_name` and `uan_number` to `uan`). Mapping currently expects every configured mapped field to be present; the seven validation-required fields alone may not be sufficient for mapping to complete. Mantra portal automation is not implemented.
+
+## Project layout
+
+```text
+main.py                         FastAPI app and health route
+app/api/routes.py               Workflow API endpoints
+app/core/config.py              Upload limits, paths, and environment loading
+app/core/database.py            SQLite LangGraph checkpointer
+app/schemas/                    Request and document extraction schemas
+app/services/                   PDF handling, extraction, comparison, validation, mapping
+app/graph/                      Workflow state, nodes, routing, and graph
+uploads/                        Uploaded PDF files, created at runtime
+checkpoints.sqlite              Workflow checkpoints, created at runtime
+```
+
+## Data handling note
+
+Worker documents and extracted personal information are sensitive. Before using real records, ensure access controls, secure storage, retention/deletion rules, audit logging, and applicable privacy requirements are addressed. Uploaded files and the local checkpoint database are not automatically described here as encrypted or access-controlled.
