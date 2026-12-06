@@ -16,6 +16,11 @@ dependencies = [
     "playwright>=1.64.1",
     "langchain-sarvam>=0.1.2",
     "sarvamai>=0.1.43",
+    "pymongo>=4.20.2",
+    "pydantic-settings>=2.16.4",
+    "pyjwt>=2.15.1",
+    "pwdlib[argon2]>=0.4.2",
+    "email-validator>=2.4.0",
 ]
 
 [tool.uv]

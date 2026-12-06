@@ -1,10 +1,11 @@
 import sqlite3
 from functools import lru_cache
-
+from pymongo import AsyncMongoClient
+from app.core.config import settings
 from langgraph.checkpoint.sqlite import SqliteSaver
-
 from app.core.config import DATABASE_PATH
 
+#sqlite db
 
 @lru_cache(maxsize=1)
 def get_checkpointer() -> SqliteSaver:
@@ -17,34 +18,39 @@ def get_checkpointer() -> SqliteSaver:
     checkpointer.setup()
     return checkpointer
 
-# from collections.abc import AsyncIterator
-# from contextlib import asynccontextmanager
-
-# from fastapi import FastAPI
-# from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
-
-# from app.core.config import DATABASE_PATH
-
-# _checkpointer: AsyncSqliteSaver | None = None
 
 
-# @asynccontextmanager
-# async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-#     """Create and manage one async SQLite checkpointer for the app lifetime."""
-#     global _checkpointer
-#     async with AsyncSqliteSaver.from_conn_string(str(DATABASE_PATH)) as saver:
-#         await saver.setup()
-#         _checkpointer = saver
-#         try:
-#             yield
-#         finally:
-#             _checkpointer = None
+#Mongo DB
+client = AsyncMongoClient(settings.MONGO_URI)
+
+db = client[settings.MONGO_DB_NAME]
 
 
-# def get_checkpointer() -> AsyncSqliteSaver:
-#     """Return the active async SQLite checkpointer."""
-#     if _checkpointer is None:
-#         raise RuntimeError(
-#             "Async checkpointer is not initialized. Attach `lifespan` to FastAPI."
-#         )
-#     return _checkpointer
+async def connect_database():
+
+    await client.admin.command("ping")
+
+    # Unique email
+    await db.users.create_index(
+        "email",
+        unique=True
+    )
+
+    # Unique workflow thread ID
+    await db.workflows.create_index(
+        "thread_id",
+        unique=True
+    )
+
+    # User workflow history
+    await db.workflows.create_index(
+        [
+            ("user_id", 1),
+            ("created_at", -1)
+        ]
+    )
+
+
+async def close_database():
+
+    await client.close()

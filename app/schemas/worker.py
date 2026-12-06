@@ -33,14 +33,7 @@ DOCUMENT_ALL_SCHEMAS = {
     "offer_letter": OFFER_LETTER_SCHEMA,
 }
 
-# WORKER_FIELDS = [
-#     "name",
-#     "father_name",
-#     "date_of_birth",
-#     "uan",
-#     "esic_number",
-#     "adhaar_number",
-# ]
+
 
 CONDITIONAL_MANTRA_FIELDS = {
     "first_name": "",
