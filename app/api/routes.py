@@ -150,12 +150,12 @@ async def approve_profile(thread_id: str, request: ProfileApproval):
         worker_profile = result["worker_profile"]
 
         # 3. Start Browser Agent
-        browser_result = await start_browser_agent(
-            document_thread_id=thread_id,
-            worker_profile=worker_profile
-        )
-        mantra_thread_id=browser_result["thread_id"]
-        print(mantra_thread_id)
+        # browser_result = await start_browser_agent(
+        #     document_thread_id=thread_id,
+        #     worker_profile=worker_profile
+        # )
+        # mantra_thread_id=browser_result["thread_id"]
+        # print(mantra_thread_id)
     except Exception as exc:
         import traceback
         traceback.print_exc()
@@ -168,8 +168,8 @@ async def approve_profile(thread_id: str, request: ProfileApproval):
         ) from exc
 
     return {"thread_id": thread_id, 
-            "mantra_thread_id":browser_result["thread_id"],
-            "portal_status":browser_result["portal_status"],
+            # "mantra_thread_id":browser_result["thread_id"] if browser_result else None,
+            # "portal_status":browser_result["portal_status"] if browser_result else "not_started",
              **_format_result(result),
            }
 

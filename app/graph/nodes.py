@@ -80,7 +80,8 @@ def review_validation_errors(state: AgentState) -> dict:
         "message": "Correct the missing or invalid worker details.",
         "validation_errors": state["validation_errors"],
         "worker_profile": state["worker_profile"],
-        "correction_history":state["correction_history"]
+        "correction_history":state["correction_history"],
+        "unverified_corrections":state["validation_result"]["unverified_corrections"]
     })
        # Temporary diagnostic
     if "verified_fields" in answers:
@@ -152,6 +153,7 @@ def confirm_profile(state: AgentState) -> dict:
         "message": "Review and approve the complete worker profile.",
         "worker_profile": state["worker_profile"],
         "validation_result": state["validation_result"],
+        "verified_corrections":state["verified_corrections"]
     })
     approved = (
         isinstance(decision, dict)
