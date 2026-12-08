@@ -34,51 +34,6 @@ DOCUMENT_ALL_SCHEMAS = {
 }
 
 
-
-CONDITIONAL_MANTRA_FIELDS = {
-    "first_name": "",
-    "middle_name": "",
-    "last_name": "",
-    "old_gate_pass_id": "",
-    "covered_under_esic_wc": "",
-    "wc_policy_no": "",
-    "experience_years": "",
-    "experience_months": "",
-    "living_stay": "",
-    "family_planning": "",
-    "number_of_children": "",
-    "minimum_wages_per_day": "",
-    
-}
-
-DEFAULT_MANTRA_FILED={
-        "company_location": "",
-        "plant": "",
-        "entity_type": "",
-        "shift": "",
-        "pf_type": "",
-        "business_area": "",
-        "parent_organization": "",
-        "department": "",
-        "section": "",
-        "emergency_contact_no": "",
-        "nature_of_work": "",
-        "nationality": "",
-        "religion": "",
-        "caste": "",
-        "police_verification": "",
-        "mobile_allowed": "",
-        "land_type": "",
-        "week_off_day_1": "",
-        "Wage_Type":"",
-        "special_allowance": "",
-
-}
-PENDING_MANTRA_FIELDS={
-        "qualification": "",
-        "qualification_grade": "",
-}
-
 MAPPED_MANTRA_FIELDS = {
     # 1. Personal Information
     "name": {
@@ -109,7 +64,7 @@ MAPPED_MANTRA_FIELDS = {
     },
 
     "marital_status": {
-        "ESIC": "Marital_Status",
+        "ESIC": "marital_status",
     },
 
     "mobile_number": {
@@ -246,31 +201,153 @@ MAPPED_MANTRA_FIELDS = {
     },
 }
 
+# =====================================================
+# 1. MANTRA DEFAULTS FIELD
+# =====================================================
+MANTRA_DEFAULTS = {
+
+    # Employment details
+    "plant": "Iron",
+    "princple_employer":"jindal Steel odisha",
+    "manpower_type": "Approved Manpower",
+    "work_order":"38878528",
+    "wage_type": "Monthly",
+    "wage_special_allowance": 0,
+    "entity_type":"Worker",
+
+    # Yes / No fields
+    "height_pass_required": "No",
+    "police_verification": "No",
+    "mobile_allowed": "No",
+    "family_planning": "No",
+
+    # PF / ESIC
+    "pf_applicability": "Yes",
+    "esic_applicability": "Yes",
+
+    # Personal details
+    "nationality": "Indian",
+    "experience_years": 0,
+    "experience_months": 0,
+    "blood_group":"A+",
+    "shift":"shift G",
+
+    # Other fields
+    "living_stay": "Company",
+    "land_type":"other",
+    "covid19_vaccine": "Yes",
+    "emergency_contact_number":"8511283107",
+    "week_off":"Sunday",
+
+    # Address
+    "present_country": "India",
+    "permanent_country": "India",
+}
+
+# =====================================================
+# 1. SKILL CATEGORY - MINIMUM DAILY WAGE
+# =====================================================
+SKILL_WAGE_RULES = {
+    "unskilled": 478,
+    "semi skilled": 530,
+    "semiskilled": 530,
+    "skilled": 568,
+    "high skilled": 630,
+    "highly skilled": 630,
+}
+
+# =====================================================
+# 2. MANTRA FIELD LABEL MAPPING
+# =====================================================
 
 MANTRA_FIELD_MAPPING = {
 
-    # Personal Information
-    "name": "employee_name",
-    "father_name": "father_or_husband_name",
-    "date_of_birth": "dob",
-    "date_of_joining": "joining_date",
-    "mobile_number": "contact_number",
-    "gender": "gender",
+    # Worker details
+    "aadhaar_number":"Adhaar Number",
+    "first_name": "First Name",
+    "middle_name": "Middle Name",
+    "last_name": "Last Name",
+    "mobile_number": "Contact Number",
+    "gender": "Gender",
+    "date_of_birth": "Date Of Birth",
+    "date_of_joining": "Date Of Joining",
+    "date_of_deployment": "Date Of Deployment",
+    "old_gate_pass_id": "Old Gate-Pass Id",
+    "father_name": "Father Name",
+    "marital_status": "Marital Status",
 
-    # Others Information
-    "name_of_employer": "company",
-    "designation": "designation",
-    "skill_category": "skill_category",
-    "member_id": "pf_member_id",
-    "uan_number": "uan",
-    "aadhaar_number": "aadhaar",
-    "bank_name": "bank_name",
-    "account_number": "bank_account_no",
-    "ifsc_code": "ifsc_code",
-    "name_of_nominee": "nominee_name",
-    "relation_with_ip": "nominee_relation",
-    "esic_number": "esic_ip_number",
+    # Employment details
+    "name_of_employer": "Name Of Employer",
+    "princple_employer":"Princple employer",
+    "plant": "Plant",
+    "entity_type": "Entity Type",
+    "designation": "Designation",
+    "shift": "Shift",
+    "work_order": "Work Order",
+    "manpower_type": "Manpower Type",
+    "height_pass_required": "Height Pass Required",
+    "wage_type": "Wage Type",
+    "amount": "Amount",
+    "minimum_wages_per_day": "Minimum Wages Per Day",
+    "wage_special_allowance": "Wage Special Allowance",
+    "week_off": "Week Off",
+    "skill_category": "Skill Category",
 
+    # PF / ESIC
+    "pf_type": "PF Type",
+    "pf_applicability": "PF Applicability",
+    "member_id": "PF Member ID",
+    "uan_number": "UAN",
+    "insurance_type": "Insurance Type",
+    "esic_applicability": "ESIC Applicability",
+    "esic_number": "ESIC Number",
+
+    # Personal details
+    "blood_group": "Blood Group",
+    "emergency_contact_number": "Emergency Contact Number",
+    "nationality": "Nationality",
+    "qualification": "Qualification",
+    "qualification_grade": "Qualification Grade",
+    "name_of_nominee": "Nominee Name",
+    "relation_with_ip": "Nominee Relation",
+    "religion": "Religion",
+    "caste": "Caste",
+
+    # Other details
+    "experience_years": "Experience Years",
+    "experience_months": "Experience Months",
+    "living_stay": "Living Stay",
+    "family_planning": "Family Planning",
+    "number_of_children": "Number Of Children",
+    "police_verification": "Police Verification",
+    "mobile_allowed": "Mobile Allowed",
+    "land_type": "Land Type",
+    "covid19_vaccine": "Covid19 Vaccine",
+
+    # Bank details
+    "bank_name": "Bank Name",
+    "account_number": "Bank Account Number",
+    "ifsc_code": "IFSC Code",
+
+    # Present address
+    "present_country": "Present Country",
+    "present_state": "Present State",
+    "present_district": "Present District",
+    "present_full_address": "Present Address",
+    "present_village": "Present Village",
+    "present_tehsil": "Present Tehsil",
+    "present_post": "Present Post",
+    "present_pincode": "Present Pincode",
+
+    # Permanent address
+    "permanent_country": "Permanent Country",
+    "permanent_state": "Permanent State",
+    "permanent_district": "Permanent District",
+    "permanent_full_address": "Permanent Address",
+    "permanent_village": "Permanent Village",
+    "permanent_tehsil": "Permanent Tehsil",
+    "permanent_post": "Permanent Post",
+    "permanent_pincode": "Permanent Pincode",
 }
 
 

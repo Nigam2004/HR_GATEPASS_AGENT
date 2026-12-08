@@ -170,7 +170,7 @@ async def approve_profile(thread_id: str, request: ProfileApproval):
     return {"thread_id": thread_id, 
             # "mantra_thread_id":browser_result["thread_id"] if browser_result else None,
             # "portal_status":browser_result["portal_status"] if browser_result else "not_started",
-             **_format_result(result),
+             **_format_result(result),**result
            }
 
 # get result router

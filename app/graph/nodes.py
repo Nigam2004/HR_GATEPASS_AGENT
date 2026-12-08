@@ -14,7 +14,7 @@ from app.services.validation_service import (
 )
 
 from app.services.mapping_service import (
-    map_worker_profile,
+    prepare_mantra_data
 )
 
 
@@ -176,12 +176,16 @@ def map_profile(state: AgentState) -> dict:
     if state.get("profile_confirmed") is not True:
         raise ValueError("HR profile approval is required.")
 
-    mapped_data = map_worker_profile(
+    result= prepare_mantra_data(
         state["worker_profile"]
     )
     return {
-        "mapped_data": mapped_data,
-        "workflow_status": "mapping_completed"
+        "mapped_data": result["mantra_data"],
+        'missing_field_values':result["missing_field_values"],
+        "workflow_status": (
+            "mapping_not_copmleted" 
+            if result["missing_field_values"]
+            else "mapping_copmleted")
     }
 
 

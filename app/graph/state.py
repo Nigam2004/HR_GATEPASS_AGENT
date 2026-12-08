@@ -27,6 +27,7 @@ class AgentState(TypedDict, total=False):
     profile_approved_by: Optional[str]
     # 7. Portal field mapping
     mapped_data: dict
+    missing_field_values:list[dict]
     # Workflow tracking
     workflow_status: str
     current_step: str
