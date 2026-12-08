@@ -12,32 +12,15 @@ def choose_review_step(state: AgentState) -> str:
 
 def after_validation(state: AgentState) -> str:
     return (
-        "confirm"
+        "mapping"
         if state.get("is_valid") is True
         else "review"
     )
 
 
-def after_confirmation(state: AgentState) -> str:
+def after_mapping(state: AgentState) -> str:
     return (
-        "mapping"
-        if state.get("profile_confirmed") is True
-        else "end"
-    )
-
-def check_captcha(state: AgentState) -> str:
-
-    return (
-        "fill_captcha"
-        if state.get("captcha_images")
-        else "click_login"
-    )
-
-
-
-def after_final_approval(state: AgentState) -> str:
-    return (
-        "submit"
-        if state.get("final_approval") is True
+        "confirm"
+        if state.get("mapping_completed") is True
         else "end"
     )

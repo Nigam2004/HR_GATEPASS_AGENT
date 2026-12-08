@@ -34,8 +34,6 @@ def _format_result(result: dict) -> dict:
         "portal_status": result.get("portal_status"),
     }
 
-#list[UploadFile]
-
 ##upload documents- Router
 @router.post("/validate-documents")
 async def validate_documents(files:list[UploadFile] = File(...)):
@@ -118,7 +116,7 @@ def submit_corrections(thread_id: str, request: CorrectionRequest):
         ) from exc
 
     return {"thread_id": thread_id, **_format_result(result)}
-
+import traceback
 #validatio review
 @router.post("/validation-review/{thread_id}")
 def approve_profile(thread_id: str, request: ValidationRequest):
@@ -130,6 +128,7 @@ def approve_profile(thread_id: str, request: ValidationRequest):
             config=_thread_config(thread_id),
         )
     except Exception as exc:
+        traceback.print_exc()
         raise HTTPException(
             status_code=400,
             detail=(

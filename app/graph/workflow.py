@@ -15,9 +15,7 @@ from app.graph.nodes import (
 from app.graph.edges import (
     choose_review_step,
     after_validation,
-    after_confirmation,
-    after_final_approval,
-    check_captcha
+    after_mapping,
 )
 
 
@@ -30,8 +28,8 @@ def build_agent():
     builder.add_node("resolve", resolve_mismatches)
     builder.add_node("validate", validate_profile)
     builder.add_node("validation_review", review_validation_errors)
-    builder.add_node("confirm", confirm_profile)
     builder.add_node("mapping", map_profile)
+    builder.add_node("confirm", confirm_profile)
 
     # Starting point
     builder.add_edge(START, "compare")
@@ -54,7 +52,7 @@ def build_agent():
         "validate",
         after_validation,
         {
-            "confirm": "confirm",
+            "mapping": "mapping",
             "review": "validation_review",
         },
     )
@@ -64,14 +62,14 @@ def build_agent():
 
     # Profile approval routing
     builder.add_conditional_edges(
-        "confirm",
-        after_confirmation,
+        "mapping",
+        after_mapping,
         {
-            "mapping": "mapping",
+            "confirm": "confirm",
             "end": END,
         },
     )
-    builder.add_edge("mapping", END)
+    builder.add_edge("confirm", END)
 
     return builder.compile(
         checkpointer=get_checkpointer()

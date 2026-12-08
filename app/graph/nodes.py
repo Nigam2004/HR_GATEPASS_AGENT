@@ -138,8 +138,24 @@ def validate_profile(state: AgentState) -> dict:
         "workflow_status": result["validation_status"],
     }
 
+# 4. FIELD MAPPING
+def map_profile(state: AgentState) -> dict:
 
-# 4. HR PROFILE CONFIRMATION
+    if state.get("is_valid") is not True:
+        raise ValueError("Validation review is required.")
+
+    result= prepare_mantra_data(
+        state["worker_profile"]
+    )
+    return {
+        "mapped_data": result["mantra_data"],
+        'missing_field_values':result["missing_field_values"],
+        "mapping_completed":(True if result["mantra_data"] else False),
+        "workflow_status":"mapping_copmleted"
+    }
+
+
+# 5. HR PROFILE CONFIRMATION
 def confirm_profile(state: AgentState) -> dict:
 
     if state.get("is_valid") is not True:
@@ -152,8 +168,8 @@ def confirm_profile(state: AgentState) -> dict:
         "type": "profile_confirmation",
         "message": "Review and approve the complete worker profile.",
         "worker_profile": state["worker_profile"],
-        "validation_result": state["validation_result"],
-        "verified_corrections":state["verified_corrections"]
+        "mapped_data":state["mapped_data"],
+        "documents":state["documents"]
     })
     approved = (
         isinstance(decision, dict)
@@ -167,25 +183,6 @@ def confirm_profile(state: AgentState) -> dict:
             if approved
             else "profile_not_confirmed"
         ),
-    }
-
-
-# 5. FIELD MAPPING
-def map_profile(state: AgentState) -> dict:
-
-    if state.get("profile_confirmed") is not True:
-        raise ValueError("HR profile approval is required.")
-
-    result= prepare_mantra_data(
-        state["worker_profile"]
-    )
-    return {
-        "mapped_data": result["mantra_data"],
-        'missing_field_values':result["missing_field_values"],
-        "workflow_status": (
-            "mapping_not_copmleted" 
-            if result["missing_field_values"]
-            else "mapping_copmleted")
     }
 
 

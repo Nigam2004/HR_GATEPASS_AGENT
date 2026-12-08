@@ -36,8 +36,7 @@ from app.schemas.user_auth import (
 
 
 router = APIRouter(
-    prefix="/auth",
-    tags=["Authentication"]
+    prefix="/auth"
 )
 
 security = HTTPBearer()

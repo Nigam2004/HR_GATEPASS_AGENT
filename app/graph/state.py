@@ -22,13 +22,13 @@ class AgentState(TypedDict, total=False):
     validation_errors: list[str]
     verified_corrections:list[str]
     is_valid: bool
+    #6.Portal field mapping
+    mapped_data: dict
+    missing_field_values:list[dict]
+    mapping_completed:bool
     # 6. HR profile approval
     profile_confirmed: bool
     profile_approved_by: Optional[str]
-    # 7. Portal field mapping
-    mapped_data: dict
-    missing_field_values:list[dict]
     # Workflow tracking
     workflow_status: str
-    current_step: str
-    errors: list[str]
+
