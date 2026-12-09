@@ -37,7 +37,7 @@ async def connect_database():
     )
 
     # Unique workflow thread ID
-    await db.workflows.create_index(
+    await db.document_threads.create_index(
         "thread_id",
         unique=True
     )

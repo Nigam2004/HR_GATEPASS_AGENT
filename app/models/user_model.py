@@ -19,3 +19,16 @@ def user_document(
 
         "created_at": datetime.now(timezone.utc)
     }
+
+def document_workflow_thread(
+        thread_id:str,
+        values:dict,
+        next_steps:list
+):
+    return{
+        "thread_id":thread_id,
+        "values":values,
+        "next_steps":next_steps,
+        "created_at": datetime.now(timezone.utc)
+
+    }

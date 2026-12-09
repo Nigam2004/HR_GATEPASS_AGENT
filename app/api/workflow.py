@@ -30,7 +30,7 @@ def _format_result(result: dict) -> dict:
     return {
         "paused": False,
         "workflow_status": result.get("workflow_status"),
-        "worker_profile": result.get("worker_profile"),
+        "worker_profile": result.get("mapped_data") if result["mapped_data"] else result.get("worker_profile"),
         "portal_status": result.get("portal_status"),
     }
 
@@ -169,18 +169,35 @@ async def approve_profile(thread_id: str, request: ProfileApproval):
     return {"thread_id": thread_id, 
             # "mantra_thread_id":browser_result["thread_id"] if browser_result else None,
             # "portal_status":browser_result["portal_status"] if browser_result else "not_started",
-             **_format_result(result),**result
+             **_format_result(result)
            }
-
+from app.models.user_model import document_workflow_thread
+from app.core.database import db
 # get result router
-@router.get("/status/{thread_id}")
-def workflow_status(thread_id: str):
-    snapshot = agent.get_state(_thread_config(thread_id))
+@router.post("/status/{thread_id}")
+async def workflow_status(thread_id: str):
+    snapshot =  agent.get_state(_thread_config(thread_id))
+
     if not snapshot.values and not snapshot.next:
         raise HTTPException(status_code=404, detail="Workflow thread not found.")
-
+    existing_workflow = await db.document_threads.find_one({
+            "thread_id": thread_id
+        })
+    
+    if existing_workflow:
+            raise HTTPException(
+                status_code=409,
+                detail="Thread-id already exist"
+            )
+    document_thread = document_workflow_thread(
+        thread_id,
+        snapshot.values,
+        list(snapshot.next)
+    )
+    result = await db.document_threads.insert_one(document_thread)
     return {
+        "message": "Workflow saved successfully",
         "thread_id": thread_id,
-        "values": snapshot.values,
-        "next_steps": list(snapshot.next),
+
+        "inserted_id": str(result.inserted_id),
     }
