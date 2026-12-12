@@ -192,15 +192,19 @@ def prepare_mantra_data(worker_profile: dict) -> dict:
     missing_field_values=[]
 
     for profile_key, mantra_label in MANTRA_FIELD_MAPPING.items():
-
+        # if profile_key  not in data.keys():
+        #     missing_field_values.append({ "field": profile_key,
+        #          "type": "text",
+        #         "required": True,})
+              
         mantra_data[mantra_label] = data.get(profile_key)
 
+        # 
     for labes, values in mantra_data.items():
         if values is None:
             missing_field_values.append({ "field": labes,
                 "type": "text",
                 "required": True,})
-
     return {
         "mantra_data":mantra_data,
         "missing_field_values":missing_field_values

@@ -206,41 +206,39 @@ MAPPED_MANTRA_FIELDS = {
 # =====================================================
 MANTRA_DEFAULTS = {
 
-    # Employment details
+    # User Input Values
     "plant": "Iron",
     "princple_employer":"jindal Steel odisha",
-    "manpower_type": "Approved Manpower",
     "work_order":"38878528",
-    "wage_type": "Monthly",
-    "wage_special_allowance": "0",
-    "entity_type":"Worker",
-
-    # Yes / No fields
-    "height_pass_required": "No",
-    "police_verification": "No",
-    "mobile_allowed": "No",
     "family_planning": "No",
     "number_of_children":"0",
-
-    # PF / ESIC
-    "pf_applicability": "Yes",
-    "esic_applicability": "Yes",
-
-    # Personal details
-    "nationality": "Indian",
+    "height_pass_required": "No",
     "experience_years": "0",
     "experience_months": "11",
     "blood_group":"A+",
-    "shift":"shift G",
-
-    # Other fields
     "living_stay": "rented",
+    "emergency_contact_number":"8511283107",
+    "religion":"hindu",
+    "caste":"obc",
+#add qualification and and his/her division and maried and single,
+
+    #fixed values
+    "qualification":"",
+    "qualification_grade":"",
+    "old_gate_pass_id":"",
+    "wage_type": "Monthly",
+    "wage_special_allowance": "0",
+    "entity_type":"Worker",
+    "manpower_type": "Approved Manpower",
+    "police_verification": "No",
+    "mobile_allowed": "No",
+    "pf_applicability": "Yes",
+    "esic_applicability": "Yes",
+    "nationality": "Indian",
+    "shift":"shift G",
     "land_type":"other",
     "covid19_vaccine": "covaxin",
-    "emergency_contact_number":"8511283107",
     "week_off":"Sunday",
-
-    # Address
     "present_country": "India",
     "permanent_country": "India",
 }
@@ -272,7 +270,6 @@ MANTRA_FIELD_MAPPING = {
     "gender": "Gender",
     "date_of_birth": "Date Of Birth",
     "date_of_joining": "Date Of Joining",
-    "date_of_deployment": "Date Of Deployment",
     "old_gate_pass_id": "Old Gate-Pass Id",
     "father_name": "Father Name",
     "marital_status": "Marital Status",
