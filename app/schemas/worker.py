@@ -212,7 +212,7 @@ MANTRA_DEFAULTS = {
     "manpower_type": "Approved Manpower",
     "work_order":"38878528",
     "wage_type": "Monthly",
-    "wage_special_allowance": 0,
+    "wage_special_allowance": "0",
     "entity_type":"Worker",
 
     # Yes / No fields
@@ -220,6 +220,7 @@ MANTRA_DEFAULTS = {
     "police_verification": "No",
     "mobile_allowed": "No",
     "family_planning": "No",
+    "number_of_children":"0",
 
     # PF / ESIC
     "pf_applicability": "Yes",
@@ -227,15 +228,15 @@ MANTRA_DEFAULTS = {
 
     # Personal details
     "nationality": "Indian",
-    "experience_years": 0,
-    "experience_months": 0,
+    "experience_years": "0",
+    "experience_months": "11",
     "blood_group":"A+",
     "shift":"shift G",
 
     # Other fields
-    "living_stay": "Company",
+    "living_stay": "rented",
     "land_type":"other",
-    "covid19_vaccine": "Yes",
+    "covid19_vaccine": "covaxin",
     "emergency_contact_number":"8511283107",
     "week_off":"Sunday",
 
