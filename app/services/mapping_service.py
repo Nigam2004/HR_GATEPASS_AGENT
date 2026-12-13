@@ -1,5 +1,5 @@
 
-from app.schemas.worker import MANTRA_FIELD_MAPPING,MANTRA_DEFAULTS,SKILL_WAGE_RULES
+from app.schemas.worker import MANTRA_FIELD_MAPPING,MANTRA_DEFAULTS,SKILL_WAGE_RULES,EXPERIENCE
 from typing import Any
 
 # =====================================================
@@ -68,10 +68,10 @@ def normalize_yes_no(value: Any):
 
         normalized = value.strip().lower()
 
-        if normalized in ("yes", "y", "true", "1"):
+        if normalized in ("yes", "y", "true"):
             return "Yes"
 
-        if normalized in ("no", "n", "false", "0"):
+        if normalized in ("no", "n", "false"):
             return "No"
 
     return value
@@ -92,6 +92,13 @@ def get_daily_wage(skill_category: str):
 
     return SKILL_WAGE_RULES.get(normalized)
 
+# =====================================================
+# 7. GET EXPERIENCE
+# =====================================================
+def get_experinece(skill_category:str):
+    if not skill_category:
+        return None
+    return EXPERIENCE.get(skill_category)
 
 # =====================================================
 # 7. APPLY BUSINESS RULES
@@ -123,7 +130,10 @@ def apply_mantra_rules(worker_profile: dict) -> dict:
     skill_category = data.get("skill_category")
 
     if skill_category:
-
+        experience=get_experinece(skill_category)
+        print(experience)
+        data["experience_years"]=experience["Experience Years"]
+        data["experience_months"]=experience["Experience Months"]
         daily_wage = get_daily_wage(skill_category)
 
         if daily_wage is not None:
@@ -139,9 +149,15 @@ def apply_mantra_rules(worker_profile: dict) -> dict:
         data["pf_type"] = "PF Avail"
 
     # ---------------------------------------------
+    # Family Planning based on the worker's Marital Status.
+    # ---------------------------------------------
+    marital_status=data.get("marital_status")
+    if marital_status and marital_status.lower() == "married":
+        data["family_planning"]="Yes"
+
+    # ---------------------------------------------
     # Insurance type based on gross salary
     # ---------------------------------------------
-
     gross_salary = data.get("gross_salary")
 
     if gross_salary is None:

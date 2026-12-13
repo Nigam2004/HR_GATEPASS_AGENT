@@ -48,7 +48,7 @@ ESIC_SCHEMA = {
         },
         "marital_status": {
             "type": "string",
-            "description": "Extract the marital status exactly as printed. Use Married or Single only when explicitly supported by the document. Do not assume Single when marital status is unavailable."
+            "description": "Extract marital status: If the document states 'Unmarried', return 'Single'; otherwise, if it states 'Married', return 'Married'; if unavailable or unclear, return null."
         },
         "present_full_address": {
             "type": "string",

@@ -202,6 +202,40 @@ MAPPED_MANTRA_FIELDS = {
 }
 
 # =====================================================
+# 1. SKILL CATEGORY - MINIMUM DAILY WAGE
+# =====================================================
+SKILL_WAGE_RULES = {
+    "unskilled": "478",
+    "semi skilled": '530',
+    "semiskilled": '530',
+    "skilled": "568",
+    "high skilled": "630",
+    "highly skilled": "630",
+}
+# =====================================================
+# 1. SKILL CATEGORY - EXPERINCE
+# =====================================================
+EXPERIENCE={
+  "Unskilled": {
+    "Experience Years": "0",
+    "Experience Months": "0"
+  },
+  "Semi-Skilled": {
+    "Experience Years": "1",
+    "Experience Months": "0"
+  },
+  "Skilled": {
+    "Experience Years": '2',
+    "Experience Months": "0"
+  },
+  "Highly Skilled": {
+    "Experience Years": "3",
+    "Experience Months": '0'
+  }
+}
+
+
+# =====================================================
 # 1. MANTRA DEFAULTS FIELD
 # =====================================================
 MANTRA_DEFAULTS = {
@@ -210,24 +244,24 @@ MANTRA_DEFAULTS = {
     "plant": "Iron",
     "princple_employer":"jindal Steel odisha",
     "work_order":"38878528",
-    "family_planning": "No",
-    "number_of_children":"0",
     "height_pass_required": "No",
-    "experience_years": "0",
-    "experience_months": "11",
-    "blood_group":"A+",
     "living_stay": "rented",
-    "emergency_contact_number":"8511283107",
     "religion":"hindu",
     "caste":"obc",
+    "number_of_children":"1",
+    "experience_years": "0",
+    "experience_months": "0",
+    "emergency_contact_number":"8511283107",
 #add qualification and and his/her division and maried and single,
 
     #fixed values
     "qualification":"",
     "qualification_grade":"",
     "old_gate_pass_id":"",
+    "family_planning": "No",
+    "blood_group":"A+",
     "wage_type": "Monthly",
-    "wage_special_allowance": "0",
+    "wage_special_allowance":"0",
     "entity_type":"Worker",
     "manpower_type": "Approved Manpower",
     "police_verification": "No",
@@ -243,17 +277,6 @@ MANTRA_DEFAULTS = {
     "permanent_country": "India",
 }
 
-# =====================================================
-# 1. SKILL CATEGORY - MINIMUM DAILY WAGE
-# =====================================================
-SKILL_WAGE_RULES = {
-    "unskilled": 478,
-    "semi skilled": 530,
-    "semiskilled": 530,
-    "skilled": 568,
-    "high skilled": 630,
-    "highly skilled": 630,
-}
 
 # =====================================================
 # 2. MANTRA FIELD LABEL MAPPING
@@ -347,5 +370,3 @@ MANTRA_FIELD_MAPPING = {
     "permanent_post": "Permanent Post",
     "permanent_pincode": "Permanent Pincode",
 }
-
-
